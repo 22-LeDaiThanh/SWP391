@@ -61,22 +61,6 @@ spring:
       max-file-size: 30MB
       max-request-size: 35MB
 
-  # --------------------------------------------------------------------------
-  # Mail: gửi OTP qua Gmail SMTP
-  # --------------------------------------------------------------------------
-  mail:
-    host: smtp.gmail.com
-    port: 587
-    username: ${MAIL_USERNAME:}
-    password: ${MAIL_PASSWORD:}
-    properties:
-      mail:
-        smtp:
-          auth: true
-          starttls:
-            enable: true
-            required: true
-
 # ============================================================================
 # Cấu hình riêng cho Supabase (đọc qua @ConfigurationProperties)
 # ============================================================================
@@ -94,6 +78,14 @@ app:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://127.0.0.1:3000}
   dev-mode: ${DEV_MODE:false}
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  resend:
+    # HTTPS Email API. Đặt trong backend/.env hoặc biến môi trường trên server:
+    # RESEND_API_KEY=re_xxx
+    # RESEND_FROM=Bee Academy <noreply@your-verified-domain.com>
+    base-url: "${RESEND_BASE_URL:https://api.resend.com}"
+    api-key: "${RESEND_API_KEY:}"
+    from: "${RESEND_FROM:Bee Academy <onboarding@resend.dev>}"
+    user-agent: "${RESEND_USER_AGENT:bee-academy-backend/1.0}"
   certificate:
     # Đường dẫn tới file .ttf Unicode để in chứng chỉ. Để trống thì hệ thống tự dò
     # font hệ điều hành; không tìm thấy font nào thì tên tiếng Việt sẽ bị bỏ dấu.

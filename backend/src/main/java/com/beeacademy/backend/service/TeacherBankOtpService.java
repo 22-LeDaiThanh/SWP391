@@ -7,8 +7,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
@@ -46,12 +44,12 @@ public class TeacherBankOtpService {
     private static final int OTP_TTL_SECONDS = 600;
 
     /** Chặn bấm "Gửi lại" liên tục để không biến hệ thống thành máy spam mail. */
-    private static final int RESEND_COOLDOWN_SECONDS = 60;
+    private static final int OTP_RESEND_COOLDOWN_SECONDS = 60;
 
     /** Sai quá số lần này thì huỷ yêu cầu — chặn dò mã 6 số bằng vét cạn. */
     private static final int MAX_ATTEMPTS = 5;
 
-    private final JavaMailSender mailSender;
+    private final ResendEmailService resendEmailService;
 
     @Value("${app.dev-mode:false}")
     private boolean devMode;
@@ -161,10 +159,10 @@ public class TeacherBankOtpService {
             return;
         }
         long waited = Duration.between(current.sentAt(), Instant.now()).getSeconds();
-        if (waited < RESEND_COOLDOWN_SECONDS) {
+        if (waited < OTP_RESEND_COOLDOWN_SECONDS) {
             throw new BusinessException("BANK_OTP_COOLDOWN",
                     "Vui lòng đợi %d giây trước khi yêu cầu mã mới."
-                            .formatted(RESEND_COOLDOWN_SECONDS - waited),
+                            .formatted(OTP_RESEND_COOLDOWN_SECONDS - waited),
                     HttpStatus.TOO_MANY_REQUESTS);
         }
     }
@@ -176,12 +174,10 @@ public class TeacherBankOtpService {
     private void sendEmail(String to, String teacherName, String code,
                            BankInfoRequest payload, List<BankFieldChange> changes) {
         try {
-            var msg = mailSender.createMimeMessage();
-            var helper = new MimeMessageHelper(msg, false, "UTF-8");
-            helper.setTo(to);
-            helper.setSubject("🐝 Mã xác nhận đổi TK ngân hàng Bee Academy: " + code);
-            helper.setText(buildHtml(teacherName, code, payload, changes), true);
-            mailSender.send(msg);
+            resendEmailService.sendHtml(
+                    to,
+                    "🐝 Mã xác nhận đổi TK ngân hàng Bee Academy: " + code,
+                    buildHtml(teacherName, code, payload, changes));
             log.info("📧 Mã đổi TK ngân hàng đã gửi đến {}", maskEmail(to));
         } catch (Exception ex) {
             if (devMode) {

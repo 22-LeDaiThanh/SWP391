@@ -47,7 +47,7 @@ public class TeacherBankService {
      * vẫn nguyên vẹn nên kỳ chi trả không bị treo oan.
      *
      * <p>Cố ý KHÔNG bọc {@code @Transactional}: bước này chỉ đọc, còn phần chậm
-     * nhất là gửi SMTP — giữ transaction mở suốt lúc đó là giam connection pool
+     * nhất là gọi email API — giữ transaction mở suốt lúc đó là giam connection pool
      * mỗi lần server mail ì.
      */
     public BankChangeRequestResponse requestBankChange(UUID teacherId, BankInfoRequest req) {

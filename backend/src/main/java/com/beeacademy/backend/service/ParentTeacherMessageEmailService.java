@@ -4,8 +4,6 @@ import com.beeacademy.backend.repository.ProfileRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -15,7 +13,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ParentTeacherMessageEmailService {
 
-    private final JavaMailSender mailSender;
+    private final ResendEmailService resendEmailService;
     private final ProfileRepository profileRepository;
 
     @Value("${app.dev-mode:false}")
@@ -42,12 +40,7 @@ public class ParentTeacherMessageEmailService {
 
     private void send(String to, String subject, String html) {
         try {
-            var message = mailSender.createMimeMessage();
-            var helper = new MimeMessageHelper(message, false, "UTF-8");
-            helper.setTo(to);
-            helper.setSubject(subject);
-            helper.setText(html, true);
-            mailSender.send(message);
+            resendEmailService.sendHtml(to, subject, html);
             log.info("Sent parent-teacher message email to {}", to);
         } catch (Exception ex) {
             if (devMode) {

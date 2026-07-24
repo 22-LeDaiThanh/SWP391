@@ -14,7 +14,7 @@ import java.util.UUID;
  * @param email             email đăng nhập
  * @param fullName          họ tên
  * @param temporaryPassword mật khẩu tạm - hiển thị đúng 1 lần
- * @param emailSent         false nghĩa là SMTP lỗi, Admin BẮT BUỘC phải gửi
+ * @param emailSent         false nghĩa là dịch vụ email lỗi, Admin BẮT BUỘC phải gửi
  *                          mật khẩu bằng tay qua kênh mạng xã hội
  */
 public record TemporaryPasswordResponse(

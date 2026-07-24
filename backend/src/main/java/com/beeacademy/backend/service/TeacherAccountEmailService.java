@@ -3,8 +3,6 @@ package com.beeacademy.backend.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 /**
@@ -15,30 +13,28 @@ import org.springframework.stereotype.Service;
  * xong ở Supabase trước khi gọi email - ném lỗi ở đây sẽ rollback profile
  * nhưng không rollback được auth user, tạo ra tài khoản mồ côi. Hơn nữa Admin
  * vẫn cầm mật khẩu tạm trên màn hình và có thể gửi qua Zalo/Facebook, nên
- * SMTP hỏng không phải lý do để huỷ cả thao tác.
+ * email hỏng không phải lý do để huỷ cả thao tác.
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class TeacherAccountEmailService {
 
-    private final JavaMailSender mailSender;
+    private final ResendEmailService resendEmailService;
 
     @Value("${app.frontend-url:http://localhost:3000}")
     private String frontendUrl;
 
     /**
-     * @return true nếu email đã được gửi đi; false nếu SMTP lỗi (Admin phải
+     * @return true nếu email đã được gửi đi; false nếu dịch vụ email lỗi (Admin phải
      *         tự gửi mật khẩu qua kênh mạng xã hội)
      */
     public boolean sendTemporaryPassword(String email, String fullName, String temporaryPassword) {
         try {
-            var message = mailSender.createMimeMessage();
-            var helper = new MimeMessageHelper(message, false, "UTF-8");
-            helper.setTo(email);
-            helper.setSubject("Bee Academy - Tài khoản giáo viên của bạn");
-            helper.setText(buildHtml(fullName, email, temporaryPassword), true);
-            mailSender.send(message);
+            resendEmailService.sendHtml(
+                    email,
+                    "Bee Academy - Tài khoản giáo viên của bạn",
+                    buildHtml(fullName, email, temporaryPassword));
             log.info("Đã gửi email mật khẩu tạm cho giáo viên {}", email);
             return true;
         } catch (Exception ex) {

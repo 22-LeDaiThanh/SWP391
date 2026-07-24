@@ -5,8 +5,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
@@ -30,7 +28,7 @@ public class OtpService {
     private static final int OTP_TTL_SECONDS = 300; // 5 phút
     private static final int OTP_LENGTH = 6;
 
-    private final JavaMailSender mailSender;
+    private final ResendEmailService resendEmailService;
 
     @Value("${app.dev-mode:false}")
     private boolean devMode;
@@ -161,12 +159,10 @@ public class OtpService {
 
     private void sendEmail(String to, String fullName, String code) {
         try {
-            var msg = mailSender.createMimeMessage();
-            var helper = new MimeMessageHelper(msg, false, "UTF-8");
-            helper.setTo(to);
-            helper.setSubject("🐝 Mã xác thực Bee Academy: " + code);
-            helper.setText(buildHtml(fullName, code), true);
-            mailSender.send(msg);
+            resendEmailService.sendHtml(
+                    to,
+                    "🐝 Mã xác thực Bee Academy: " + code,
+                    buildHtml(fullName, code));
             log.info("📧 OTP đã gửi đến {}", to);
         } catch (Exception ex) {
             if (devMode) {
@@ -214,12 +210,10 @@ public class OtpService {
 
     private void sendResetEmail(String to, String code) {
         try {
-            var msg = mailSender.createMimeMessage();
-            var helper = new MimeMessageHelper(msg, false, "UTF-8");
-            helper.setTo(to);
-            helper.setSubject("🐝 Thiết lập lại mật khẩu Bee Academy: " + code);
-            helper.setText(buildResetHtml(code), true);
-            mailSender.send(msg);
+            resendEmailService.sendHtml(
+                    to,
+                    "🐝 Thiết lập lại mật khẩu Bee Academy: " + code,
+                    buildResetHtml(code));
             log.info("📧 OTP đặt lại mật khẩu đã gửi đến {}", to);
         } catch (Exception ex) {
             if (devMode) {

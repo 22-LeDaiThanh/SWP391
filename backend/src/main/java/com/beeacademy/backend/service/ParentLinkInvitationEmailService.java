@@ -5,8 +5,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 @Slf4j
@@ -14,7 +12,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ParentLinkInvitationEmailService {
 
-    private final JavaMailSender mailSender;
+    private final ResendEmailService resendEmailService;
 
     @Value("${app.dev-mode:false}")
     private boolean devMode;
@@ -24,12 +22,10 @@ public class ParentLinkInvitationEmailService {
 
     public void sendInvitation(String studentEmail, String studentName, String parentName) {
         try {
-            var message = mailSender.createMimeMessage();
-            var helper = new MimeMessageHelper(message, false, "UTF-8");
-            helper.setTo(studentEmail);
-            helper.setSubject("Bee Academy - Lời mời liên kết từ phụ huynh");
-            helper.setText(buildHtml(studentName, parentName), true);
-            mailSender.send(message);
+            resendEmailService.sendHtml(
+                    studentEmail,
+                    "Bee Academy - Lời mời liên kết từ phụ huynh",
+                    buildHtml(studentName, parentName));
             log.info("Sent parent link invitation email to {}", studentEmail);
         } catch (Exception ex) {
             if (devMode) {

@@ -33,7 +33,7 @@ export default function LandingPage() {
 
   useEffect(() => {
     let active = true;
-    searchCourses({ featured: true, size: FEATURED_LIMIT, sort: 'createdAt,desc' })
+    searchCourses({ size: FEATURED_LIMIT, sort: 'best_selling' })
       .then((page) => {
         if (active) setFeaturedCourses(page.items.map((item) => adaptCourseSummary(item)));
       })
@@ -163,7 +163,7 @@ export default function LandingPage() {
             <div className="flex justify-between items-end mb-12">
               <div>
                 <h2 className="text-3xl md:text-4xl font-bold mb-4">Khóa Học Nổi Bật</h2>
-                <p className="text-on-surface-variant">Khám phá các chương trình được yêu thích nhất của chúng tôi.</p>
+                <p className="text-on-surface-variant">Khám phá các chương trình được mua nhiều nhất của chúng tôi.</p>
               </div>
               {featuredCourses.length > 0 && (
                 <Link

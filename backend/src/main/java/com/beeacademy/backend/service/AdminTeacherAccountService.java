@@ -56,7 +56,7 @@ public class AdminTeacherAccountService {
      *
      * <p>Thứ tự bước rất quan trọng: kiểm tra trùng email → tạo auth user ở
      * Supabase → lưu profile → gửi email. Email đặt sau cùng và không được ném
-     * exception (xem {@link TeacherAccountEmailService}) để SMTP hỏng không
+     * exception (xem {@link TeacherAccountEmailService}) để dịch vụ email hỏng không
      * làm rollback profile trong khi auth user đã tồn tại bên Supabase.
      *
      * @param adminId Admin đang thao tác - lưu vào profile để audit

@@ -141,7 +141,7 @@ public class ApprovalService {
                 "Khóa học đã được duyệt",
                 "Khóa học \"%s\" đã được duyệt và xuất bản.".formatted(course.getTitle()));
         log.info("Admin {} duyệt khóa học {} → PUBLISHED", adminUser.userId(), courseId);
-        // TODO: gửi email thông báo GV khi JavaMailSender sẵn sàng
+        // TODO: gửi email thông báo GV khi nội dung email duyệt khóa sẵn sàng
     }
 
     /** Từ chối khóa học → REJECTED (bắt buộc có comment). */

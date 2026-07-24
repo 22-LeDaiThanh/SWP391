@@ -1,18 +1,17 @@
 package com.beeacademy.backend.service;
 
-import jakarta.mail.util.ByteArrayDataSource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * Gửi chứng chỉ PDF về email học sinh ngay khi hệ thống cấp.
  *
  * <p>Giống {@link TeacherAccountEmailService}, hàm gửi KHÔNG ném exception khi thất bại.
- * Chứng chỉ đã cấp và đã lưu Storage trước khi gọi tới đây — SMTP hỏng không phải lý do
+ * Chứng chỉ đã cấp và đã lưu Storage trước khi gọi tới đây — email hỏng không phải lý do
  * để huỷ chứng chỉ. Học sinh vẫn tải được ở trang /certificates.
  */
 @Slf4j
@@ -20,12 +19,12 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class CertificateEmailService {
 
-    private final JavaMailSender mailSender;
+    private final ResendEmailService resendEmailService;
 
     @Value("${app.frontend-url:http://localhost:3000}")
     private String frontendUrl;
 
-    /** @return true nếu email đã gửi đi; false nếu SMTP lỗi hoặc thiếu địa chỉ nhận. */
+    /** @return true nếu email đã gửi đi; false nếu dịch vụ email lỗi hoặc thiếu địa chỉ nhận. */
     public boolean sendCertificate(
             String email,
             String studentName,
@@ -41,21 +40,21 @@ public class CertificateEmailService {
             return false;
         }
         try {
-            var message = mailSender.createMimeMessage();
-            var helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setTo(email);
-            helper.setSubject(reissued
+            String subject = reissued
                     ? "Bee Academy - Chứng chỉ khóa học đã được cấp lại"
-                    : "Bee Academy - Chúc mừng bạn đã nhận chứng chỉ!");
-            helper.setText(buildHtml(studentName, courseTitle, certificateNo, verificationUrl, reissued), true);
-            if (pdf != null && pdf.length > 0) {
-                helper.addAttachment(
-                        attachmentFileName == null || attachmentFileName.isBlank()
-                                ? "certificate.pdf"
-                                : attachmentFileName,
-                        new ByteArrayDataSource(pdf, "application/pdf"));
-            }
-            mailSender.send(message);
+                    : "Bee Academy - Chúc mừng bạn đã nhận chứng chỉ!";
+            List<ResendEmailService.EmailAttachment> attachments = pdf != null && pdf.length > 0
+                    ? List.of(ResendEmailService.attachment(
+                            attachmentFileName == null || attachmentFileName.isBlank()
+                                    ? "certificate.pdf"
+                                    : attachmentFileName,
+                            pdf))
+                    : List.of();
+            resendEmailService.sendHtml(
+                    email,
+                    subject,
+                    buildHtml(studentName, courseTitle, certificateNo, verificationUrl, reissued),
+                    attachments);
             log.info("Đã gửi chứng chỉ {} tới {}", certificateNo, email);
             return true;
         } catch (Exception ex) {
