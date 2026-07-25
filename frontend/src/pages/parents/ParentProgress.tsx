@@ -469,7 +469,7 @@ export default function ParentProgress() {
             >
               <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6">
                 <div>
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-primary">UC24 · Theo dõi tiến độ học tập</p>
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-primary">Theo dõi tiến độ học tập</p>
                   <h2 className="text-2xl font-extrabold text-on-surface mt-1">{activeStudent.name}</h2>
                   <p className="text-sm text-on-surface-variant mt-1">
                     {gradeLabel} · Cập nhật lúc {formatDateTime(report?.generatedAt)}

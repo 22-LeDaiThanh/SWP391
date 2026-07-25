@@ -212,7 +212,7 @@ export default function ParentCourses() {
             >
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
                 <div>
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-primary">UC24 · Khóa học & tiến độ</p>
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-primary">Khóa học & tiến độ</p>
                   <h2 className="text-2xl font-extrabold text-on-surface mt-1">{activeStudent.name}</h2>
                   <p className="text-sm text-on-surface-variant mt-1">
                     {gradeLabel} · Cập nhật lúc {formatDateTime(report?.generatedAt)}

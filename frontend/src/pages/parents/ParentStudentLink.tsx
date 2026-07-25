@@ -20,7 +20,7 @@ import type { ParentLinkInvitationResponse } from '../../types/api';
 
 const relationshipLabels = {
   father: 'Cha',
-  mother: 'Me',
+  mother: 'Mẹ',
   guardian: 'Người giám hộ',
 } as const;
 
@@ -189,7 +189,7 @@ export default function ParentStudentLink() {
               <div className="max-w-2xl">
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-extrabold uppercase tracking-wide">
                   <MailPlus className="w-3.5 h-3.5" />
-                  UC27
+                  Lời mời liên kết
                 </div>
                 <h2 className="mt-3 text-2xl font-extrabold text-on-surface">
                   Mời học sinh xác nhận liên kết
@@ -229,7 +229,7 @@ export default function ParentStudentLink() {
 
               <label className="flex flex-col gap-1.5">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
-                  Quan he
+                  Quan hệ
                 </span>
                 <select
                   value={relationship}
@@ -237,7 +237,7 @@ export default function ParentStudentLink() {
                   className="h-12 rounded-2xl border border-outline-variant/30 bg-surface px-4 outline-none text-sm font-semibold text-on-surface"
                 >
                   <option value="father">Cha</option>
-                  <option value="mother">Me</option>
+                  <option value="mother">Mẹ</option>
                   <option value="guardian">Người giám hộ</option>
                 </select>
               </label>

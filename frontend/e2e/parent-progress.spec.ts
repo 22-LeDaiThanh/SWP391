@@ -291,7 +291,7 @@ test('UC24: parent views, filters, refreshes and downloads the weekly XLSX repor
   await page.goto('/parent/progress');
 
   await expect(page.getByTestId('parent-progress-page')).toBeVisible();
-  await expect(page.getByText('UC24 · Theo dõi tiến độ học tập')).toBeVisible();
+  await expect(page.getByText('Theo dõi tiến độ học tập')).toBeVisible();
   await expect(page.getByTestId('weekly-report')).toContainText('Báo cáo 7 ngày');
   await expect(page.getByTestId('weekly-report')).toContainText('Duy trì nhịp học hiện tại');
   await expect(page.getByTestId('course-progress-course-math')).toContainText('72%');

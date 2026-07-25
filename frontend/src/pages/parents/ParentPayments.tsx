@@ -594,7 +594,7 @@ export default function ParentPayments() {
           <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-3xl p-5 mb-6 shadow-sm">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
               <div>
-                <p className="text-xs font-extrabold uppercase tracking-wider text-primary">UC26 · Lịch sử thanh toán</p>
+                <p className="text-xs font-extrabold uppercase tracking-wider text-primary">Lịch sử thanh toán</p>
                 <h2 className="text-2xl font-extrabold text-on-surface mt-1">{history?.studentName ?? activeStudent?.name}</h2>
                 <p className="text-sm text-on-surface-variant mt-1">
                   {history?.gradeLabel || activeStudent?.grade || 'Chưa phân lớp'} · Cập nhật {formatDateTime(history?.generatedAt)}
